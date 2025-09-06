@@ -6,19 +6,21 @@ package graph
 
 import (
 	"context"
-	"fmt"
+	"log/slog"
 
 	"github.com/te2ka/graphql-directive-practice/graph/model"
 )
 
 // CreateTodo is the resolver for the createTodo field.
 func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) (*model.Todo, error) {
-	panic(fmt.Errorf("not implemented: CreateTodo - createTodo"))
+	slog.ErrorContext(ctx, "not implemented: CreateTodo - createTodo")
+	return nil, nil
 }
 
 // Todos is the resolver for the todos field.
 func (r *queryResolver) Todos(ctx context.Context) ([]*model.Todo, error) {
-	panic(fmt.Errorf("not implemented: Todos - todos"))
+	slog.ErrorContext(ctx, "not implemented: Todos - todos")
+	return nil, nil
 }
 
 // Mutation returns MutationResolver implementation.

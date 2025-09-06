@@ -2,10 +2,13 @@ module github.com/te2ka/graphql-directive-practice
 
 go 1.25.1
 
+replace github.com/te2ka/graphql-directive-practice/utils/log => ../utils/log
+
 tool github.com/99designs/gqlgen
 
 require (
 	github.com/99designs/gqlgen v0.17.78
+	github.com/te2ka/graphql-directive-practice/utils/log v0.0.0-00010101000000-000000000000
 	github.com/vektah/gqlparser/v2 v2.5.30
 )
 

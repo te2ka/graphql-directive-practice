@@ -15,7 +15,9 @@ import (
 // CreateTodo is the resolver for the createTodo field.
 func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) (*model.Todo, error) {
 	slog.ErrorContext(ctx, "not implemented: CreateTodo - createTodo")
-	return nil, nil
+	return &model.Todo{
+		User: &model.User{},
+	}, nil
 }
 
 // Todos is the resolver for the todos field.

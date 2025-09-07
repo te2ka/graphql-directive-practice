@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -15,6 +17,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/lru"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/te2ka/graphql-directive-practice/auth"
 	"github.com/te2ka/graphql-directive-practice/graph"
 	"github.com/te2ka/graphql-directive-practice/utils/log"
 	"github.com/vektah/gqlparser/v2/ast"
@@ -58,7 +61,21 @@ func main() {
 }
 
 func isAuthenticated(ctx context.Context, _ any, next graphql.Resolver) (res any, err error) {
-	slog.InfoContext(ctx, "isAuthenticated")
+	oc := graphql.GetOperationContext(ctx)
+
+	tokenPrefix := "Bearer "
+	tokenStirng := oc.Headers.Get("Authorization")
+	if !strings.HasPrefix(tokenStirng, tokenPrefix) {
+		return nil, errors.New("invalid token")
+	}
+
+	claims, err := auth.ExtractClaims(ctx, strings.TrimPrefix(tokenStirng, tokenPrefix))
+	if err != nil {
+		return nil, errors.New("unauthorization")
+	}
+
+	slog.DebugContext(ctx, "isAuthenticated", slog.Any("claims", claims))
+
 	return next(ctx)
 }
 

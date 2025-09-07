@@ -7,7 +7,7 @@ import (
 	"os"
 
 	"github.com/coreos/go-oidc"
-	_ "github.com/golang-jwt/jwt/v5"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/te2ka/graphql-directive-practice/utils/log"
 	"golang.org/x/oauth2"
 )
@@ -54,4 +54,15 @@ func ExchangeCodeToAccessToken(ctx context.Context, code string) (string, error)
 	}
 
 	return token.AccessToken, nil
+}
+
+func ExtractClaims(ctx context.Context, tokenString string) (jwt.MapClaims, error) {
+	token, _, err := new(jwt.Parser).ParseUnverified(tokenString, jwt.MapClaims{})
+	if err != nil {
+		return nil, err
+	}
+
+	claims, _ := token.Claims.(jwt.MapClaims)
+
+	return claims, nil
 }

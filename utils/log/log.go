@@ -14,7 +14,10 @@ func init() {
 	if isProduction {
 		handler = slog.NewJSONHandler(os.Stdout, nil)
 	} else {
-		handler = slog.NewTextHandler(os.Stdout, nil)
+		handler = slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+			AddSource: true,
+			Level:     slog.LevelDebug,
+		})
 	}
 
 	logger := slog.New(&logHandler{handler})

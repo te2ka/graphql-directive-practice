@@ -8,6 +8,7 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/te2ka/graphql-directive-practice/auth"
 	"github.com/te2ka/graphql-directive-practice/graph/model"
 )
 
@@ -21,6 +22,16 @@ func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) 
 func (r *queryResolver) Todos(ctx context.Context) ([]*model.Todo, error) {
 	slog.ErrorContext(ctx, "not implemented: Todos - todos")
 	return nil, nil
+}
+
+// ValidateCode is the resolver for the validateCode field.
+func (r *queryResolver) ValidateCode(ctx context.Context, code string) (string, error) {
+	token, err := auth.ExchangeCodeToAccessToken(ctx, code)
+	if err != nil {
+		return "", err
+	}
+
+	return token, nil
 }
 
 // Mutation returns MutationResolver implementation.

@@ -16,6 +16,8 @@ type User {
 
 type Query {
   todos: [Todo!]!
+
+  validateCode(code: String!): String!
 }
 
 input NewTodo {

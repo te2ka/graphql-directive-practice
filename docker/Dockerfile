@@ -1,10 +1,7 @@
 FROM golang:1.25-alpine
 
-WORKDIR /app
+ARG DIR
 
-RUN go install github.com/air-verse/air@latest
+WORKDIR /workspace/${DIR}
 
-COPY ./app/go.mod ./app/go.sum ./
-RUN go mod download
-
-CMD ["air", "-c", ".air.toml"]
+ENTRYPOINT ["go", "tool", "air"]

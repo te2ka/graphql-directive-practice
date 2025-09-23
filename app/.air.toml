@@ -1,11 +1,11 @@
-root = "."
+root = ".."
 testdata_dir = "testdata"
-tmp_dir = "tmp"
+tmp_dir = "app/tmp"
 
 [build]
   args_bin = []
   bin = "./tmp/web"
-  cmd = "(cd ./app; go build -o ../tmp/web ./cmd/web/main.go)"
+  cmd = "go build -o ./tmp/web ./cmd/web/main.go"
   delay = 1000
   exclude_dir = ["assets", "tmp", "vendor", "testdata"]
   exclude_file = []

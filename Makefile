@@ -3,4 +3,4 @@ docker-restart:
 	docker compose up -d
 
 gqlgen:
-	(cd ./app; go run github.com/99designs/gqlgen generate)
+	(cd ./app; go tool gqlgen generate)

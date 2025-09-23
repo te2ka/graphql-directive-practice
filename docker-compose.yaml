@@ -3,10 +3,13 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        - DIR=app
     ports:
       - 8080:8080
+    command: ["-c", ".air.toml"]
     volumes:
-      - .:/app
+      - .:/workspace
     environment:
       - COGNITO_USER_POOL_ID=
       - COGNITO_CLIENT_ID=

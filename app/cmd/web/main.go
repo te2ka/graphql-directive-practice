@@ -5,10 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -33,6 +37,44 @@ func main() {
 		port = defaultPort
 	}
 
+	gqlsrv := NewGqlServer()
+
+	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
+	http.Handle("/query", gqlsrv)
+
+	srv := &http.Server{
+		Addr: fmt.Sprintf(":%s", port),
+		BaseContext: func(l net.Listener) context.Context {
+			return log.WithLogID(context.Background(), time.Now().String())
+		},
+	}
+
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
+		<-sig
+
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+
+		if err := srv.Shutdown(ctx); err != nil {
+			slog.InfoContext(ctx, fmt.Sprintf("HTTP server Shutdown: %v", err))
+		}
+	})
+
+	wg.Go(func() {
+		if err := srv.ListenAndServe(); err != http.ErrServerClosed {
+			slog.ErrorContext(ctx, err.Error())
+		}
+	})
+
+	wg.Wait()
+
+	slog.InfoContext(ctx, "shutdown")
+}
+
+func NewGqlServer() *handler.Server {
 	srv := handler.New(graph.NewExecutableSchema(graph.Config{
 		Resolvers: &graph.Resolver{},
 		Directives: graph.DirectiveRoot{
@@ -51,13 +93,7 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
-	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	http.Handle("/query", srv)
-
-	slog.InfoContext(ctx, fmt.Sprintf("connect to http://localhost:%s/ for GraphQL playground", port))
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
-		slog.ErrorContext(ctx, err.Error())
-	}
+	return srv
 }
 
 func isAuthenticated(ctx context.Context, _ any, next graphql.Resolver) (res any, err error) {
